@@ -15,19 +15,21 @@ jobs:
           npx playwright install chromium
 
       - name: Ping and wake Streamlit app
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const { chromium } = require('playwright');
+        run: |
+          node -e '
+          const { chromium } = require("playwright");
+          (async () => {
             const browser = await chromium.launch();
             const page = await browser.newPage();
-            await page.goto('https://finsightinstitutional-jfr9vaxfjq8ezuptiome3k.streamlit.app/', {
-              waitUntil: 'networkidle',
+            await page.goto("https://finsightinstitutional-jfr9vaxfjq8ezuptiome3k.streamlit.app/", {
+              waitUntil: "networkidle",
               timeout: 60000
             });
-            const wakeBtn = page.locator('button:has-text("Yes, get this app back up")');
+            const wakeBtn = page.locator("button:has-text(\"Yes, get this app back up\")");
             if (await wakeBtn.count() > 0) {
               await wakeBtn.click();
               await page.waitForTimeout(15000);
             }
             await browser.close();
+          })();
+          '
